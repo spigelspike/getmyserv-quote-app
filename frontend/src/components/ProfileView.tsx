@@ -8,6 +8,7 @@ import {
   MapPinIcon,
   PlusIcon,
 } from "./CategoryIcon";
+import { CityIcon } from "./CityIcon";
 
 export type HeroTimePreference = "auto" | "morning" | "noon" | "evening" | "night";
 
@@ -286,13 +287,14 @@ export function ProfileView({
                       type="button"
                       onClick={() => onCityChange(city)}
                       aria-pressed={isActive}
-                      className={`cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-all duration-150 active:scale-[0.96] ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full py-1.5 pl-2 pr-3 text-[12.5px] font-semibold transition-all duration-150 active:scale-[0.96] ${
                         isActive
                           ? "bg-[#141C2B] text-white"
                           : "bg-[#F4F5F7] text-[#475569] hover:bg-[#E7EBEF]"
                       }`}
                     >
-                      {city === "All" ? "All UAE" : city}
+                      <CityIcon city={city} size="xs" />
+                      <span>{city === "All" ? "All UAE" : city}</span>
                     </button>
                   );
                 })}

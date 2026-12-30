@@ -8,8 +8,9 @@ import {
   createRequest,
   type RequestItem,
 } from "@/lib/api";
-import { AlertCircleIcon, ChevronDownIcon, PlusIcon } from "./CategoryIcon";
+import { AlertCircleIcon, PlusIcon } from "./CategoryIcon";
 import { CategoryPicker } from "./CategoryPicker";
+import { CityPicker } from "./CityPicker";
 
 type FieldName = "title" | "category" | "budgetAed" | "city";
 
@@ -121,11 +122,11 @@ export function RequestForm({
   const titleRef = useRef<HTMLInputElement>(null);
   const categoryRef = useRef<HTMLButtonElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
-  const cityRef = useRef<HTMLSelectElement>(null);
+  const cityRef = useRef<HTMLButtonElement>(null);
 
   const fieldRefs: Record<
     FieldName,
-    React.RefObject<HTMLInputElement | HTMLSelectElement | HTMLButtonElement | null>
+    React.RefObject<HTMLInputElement | HTMLButtonElement | null>
   > = {
     title: titleRef,
     category: categoryRef,
@@ -379,29 +380,16 @@ export function RequestForm({
         >
           City
         </label>
-        <div className="relative">
-          <select
-            ref={cityRef}
-            id={cityId}
-            name="city"
-            value={values.city}
-            onChange={(e) => handleChange("city", e.target.value)}
-            onBlur={() => handleBlur("city")}
-            aria-invalid={errors.city ? "true" : "false"}
-            aria-describedby={errors.city ? cityErrId : undefined}
-            className={`${inputBase} select-clean pr-10 cursor-pointer ${
-              values.city ? "text-[#141413]" : "text-[#5F5D58]"
-            } ${errors.city ? inputError : inputNormal}`}
-          >
-            <option value="">Select city</option>
-            {UAE_CITIES.map((city) => (
-              <option key={city} value={city} className="text-[#141413]">
-                {city}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#5F5D58]" />
-        </div>
+        <CityPicker
+          id={cityId}
+          triggerRef={cityRef}
+          value={values.city}
+          onChange={(city) => handleChange("city", city)}
+          onBlur={() => handleBlur("city")}
+          placeholder="Select city"
+          error={errors.city}
+          describedBy={errors.city ? cityErrId : undefined}
+        />
         {errors.city && (
           <p
             id={cityErrId}

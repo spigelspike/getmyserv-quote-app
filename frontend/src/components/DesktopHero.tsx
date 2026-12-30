@@ -2,14 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { UAE_CITIES } from "@/lib/api";
 import {
-  ChevronDownIcon,
   CloseIcon,
-  MapPinIcon,
   SearchIcon,
   SlidersIcon,
 } from "./CategoryIcon";
+import { CityPicker } from "./CityPicker";
 
 export interface DesktopHeroProps {
   searchQuery: string;
@@ -134,9 +132,10 @@ export function DesktopHero({
   }, []);
 
   const scene = DESKTOP_HERO_SCENES[period];
-  const isAllCities =
-    !selectedCity || selectedCity === "All" || selectedCity === "All UAE";
-  const selectValue = isAllCities ? "All" : selectedCity;
+  const selectValue =
+    !selectedCity || selectedCity === "All" || selectedCity === "All UAE"
+      ? "All"
+      : selectedCity;
 
   const handleClearSearch = () => {
     onSearchChange("");
@@ -290,25 +289,14 @@ export function DesktopHero({
               className="mx-1 h-6 w-px shrink-0 bg-black/[0.08]"
             />
 
-            <div className="relative flex shrink-0 items-center">
-              <MapPinIcon className="pointer-events-none absolute left-2.5 h-4 w-4 text-[#64748B]" />
-              <label htmlFor={citySelectId} className="visually-hidden">
-                Filter by city
-              </label>
-              <select
+            <div className="flex shrink-0 items-center">
+              <CityPicker
                 id={citySelectId}
                 value={selectValue}
-                onChange={(e) => onCityChange(e.target.value)}
-                className="select-clean min-h-[42px] min-w-[122px] cursor-pointer rounded-[10px] bg-transparent pr-7 pl-8 text-[14px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F4F5F7]"
-              >
-                <option value="All">All UAE</option>
-                {UAE_CITIES.map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
-              </select>
-              <ChevronDownIcon className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                onChange={onCityChange}
+                includeAllOption
+                variant="hero-inline"
+              />
             </div>
 
             <span

@@ -12,11 +12,14 @@ const AVAILABLE_ASSET_KEYS = new Set<string>([
   "car-wash",
   "cars",
   "cleaning",
+  "electrical",
   "home",
   "packing",
   "painting",
   "pet-care",
+  "plumbing",
   "tech",
+  "tyre-replacement",
 ]);
 
 export type ServiceGroupKey =
@@ -882,6 +885,10 @@ function mapGroupNameToKey(
   return "home";
 }
 
+const ASSET_ALIASES: Record<string, string> = {
+  "battery-replacement": "tyre-replacement",
+};
+
 function getAssetPathForKey(key: string, group: ServiceGroupKey): {
   src: string;
   fallbackSrc: string;
@@ -889,10 +896,11 @@ function getAssetPathForKey(key: string, group: ServiceGroupKey): {
 } {
   const fallbackKey = GROUP_FALLBACK_ASSET[group];
   const fallbackSrc = `/icons/services/${fallbackKey}.webp`;
+  const resolvedAssetKey = ASSET_ALIASES[key] ?? key;
 
-  if (AVAILABLE_ASSET_KEYS.has(key)) {
+  if (AVAILABLE_ASSET_KEYS.has(resolvedAssetKey)) {
     return {
-      src: `/icons/services/${key}.webp`,
+      src: `/icons/services/${resolvedAssetKey}.webp`,
       fallbackSrc,
       isExactAsset: true,
     };

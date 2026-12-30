@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { UAE_CITIES } from "@/lib/api";
+import { CityPicker } from "./CityPicker";
 
 export interface MobileHeroProps {
   selectedCity: string;
@@ -85,46 +85,6 @@ function getOverridePeriod(): DayPeriod | null {
   return null;
 }
 
-function MapPinIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        d="M8 14.2s4.75-4.12 4.75-7.45a4.75 4.75 0 1 0-9.5 0C3.25 10.08 8 14.2 8 14.2Z"
-        fill="currentColor"
-        fillOpacity={0.22}
-        stroke="currentColor"
-        strokeWidth={1.45}
-        strokeLinejoin="round"
-      />
-      <circle cx="8" cy="6.75" r="1.55" fill="currentColor" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        d="M4.25 6.25 8 10l3.75-3.75"
-        stroke="currentColor"
-        strokeWidth={1.7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function HelpGlyphIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -169,10 +129,10 @@ export function MobileHero({
   }, []);
 
   const scene = HERO_SCENES[period];
-  const isAllCities =
-    !selectedCity || selectedCity === "All" || selectedCity === "All UAE";
-  const displayCity = isAllCities ? "All UAE" : selectedCity;
-  const selectValue = isAllCities ? "All" : selectedCity;
+  const selectValue =
+    !selectedCity || selectedCity === "All" || selectedCity === "All UAE"
+      ? "All"
+      : selectedCity;
 
   return (
     <section
@@ -218,26 +178,12 @@ export function MobileHero({
 
       {/* Top controls row */}
       <div className="relative z-10 flex items-center justify-between px-4 pt-[max(0.875rem,env(safe-area-inset-top))]">
-        <label className="relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/30 bg-white/22 px-2.5 py-1.5 text-[12.5px] font-semibold leading-none text-white shadow-[0_2px_10px_rgba(14,41,66,0.18)] backdrop-blur-md transition-colors hover:bg-white/30 active:scale-[0.97] focus-within:ring-2 focus-within:ring-white/85">
-          <MapPinIcon className="h-3.5 w-3.5 shrink-0 text-white" />
-          <span className="max-w-[132px] truncate">{displayCity}</span>
-          <ChevronDownIcon className="h-3 w-3 shrink-0 text-white/90" />
-          <select
-            aria-label="Select city"
-            value={selectValue}
-            onChange={(event) => onCityChange(event.target.value)}
-            className="select-clean absolute inset-0 h-full w-full cursor-pointer rounded-full opacity-0"
-          >
-            <option value="All" className="text-[#141413]">
-              All UAE
-            </option>
-            {UAE_CITIES.map((city) => (
-              <option key={city} value={city} className="text-[#141413]">
-                {city}
-              </option>
-            ))}
-          </select>
-        </label>
+        <CityPicker
+          value={selectValue}
+          onChange={onCityChange}
+          includeAllOption
+          variant="hero-pill"
+        />
 
         <button
           type="button"

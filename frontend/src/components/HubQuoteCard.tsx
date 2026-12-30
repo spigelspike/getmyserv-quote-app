@@ -8,8 +8,9 @@ import {
   createRequest,
   type RequestItem,
 } from "@/lib/api";
-import { AlertCircleIcon, ArrowRightIcon, ChevronDownIcon } from "./CategoryIcon";
+import { AlertCircleIcon, ArrowRightIcon } from "./CategoryIcon";
 import { CategoryPicker } from "./CategoryPicker";
+import { CityPicker } from "./CityPicker";
 
 export interface HubQuoteCardProps {
   onSuccess: (created: RequestItem) => void;
@@ -146,12 +147,12 @@ export function HubQuoteCard({
 
   const titleRef = useRef<HTMLInputElement>(null);
   const categoryRef = useRef<HTMLButtonElement>(null);
-  const cityRef = useRef<HTMLSelectElement>(null);
+  const cityRef = useRef<HTMLButtonElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
 
   const fieldRefs: Record<
     FieldName,
-    React.RefObject<HTMLInputElement | HTMLSelectElement | HTMLButtonElement | null>
+    React.RefObject<HTMLInputElement | HTMLButtonElement | null>
   > = {
     title: titleRef,
     category: categoryRef,
@@ -377,29 +378,17 @@ export function HubQuoteCard({
             >
               City
             </label>
-            <div className="relative">
-              <select
-                ref={cityRef}
-                id={cityId}
-                name="city"
-                value={values.city}
-                onChange={(e) => handleChange("city", e.target.value)}
-                onBlur={() => handleBlur("city")}
-                aria-invalid={errors.city ? "true" : "false"}
-                aria-describedby={errors.city ? cityErrId : undefined}
-                className={`${inputBase} select-clean cursor-pointer truncate pr-7 pl-2.5 ${
-                  values.city ? "text-[#141C2B]" : "text-[#64748B]"
-                } ${errors.city ? inputError : inputNormal}`}
-              >
-                <option value="">Select</option>
-                {UAE_CITIES.map((city) => (
-                  <option key={city} value={city} className="text-[#141C2B]">
-                    {city}
-                  </option>
-                ))}
-              </select>
-              <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
-            </div>
+            <CityPicker
+              id={cityId}
+              triggerRef={cityRef}
+              value={values.city}
+              onChange={(city) => handleChange("city", city)}
+              onBlur={() => handleBlur("city")}
+              placeholder="Select"
+              error={errors.city}
+              describedBy={errors.city ? cityErrId : undefined}
+              variant="compact"
+            />
             {errors.city ? (
               <p
                 id={cityErrId}
