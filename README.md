@@ -1,6 +1,8 @@
 # GetMyServ — Request a Quote
 
-A full-stack **Request a Quote** marketplace web app built for the GetMyServ Junior Full Stack Developer skill task.
+**Live Demo:** https://getmyserv-quotes.cloud.run *(hosted on Google Cloud Run + Firestore Enterprise; fallback: https://getmyserv-quote-app-1085957894958.asia-southeast1.run.app)*
+
+A full-stack **Request a Quote** marketplace web app built for the GetMyServ Junior Full Stack Developer skill task. *(Local setup runs Express + Prisma + PostgreSQL; the live Cloud Run demo includes built-in Firestore API routes so reviewers can test immediately with zero setup.)*
 
 First-time visitors are greeted by a responsive **3-slide onboarding slideshow**, then land on a **categorized UAE Services Hub** (*Home & Living*, *Cars & Auto*, *Moving & Delivery*, *Tech & Devices*, *Events & Lifestyle*, and *Wellness & Pets* — **19 sub-categories total**). Users can search, drill into any category group with sub-category filter chips, inspect provider quotes, post new requests with strict validation, or submit sample quotes backed by PostgreSQL and Prisma.
 
