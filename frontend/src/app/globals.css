@@ -1,0 +1,380 @@
+@import "tailwindcss";
+
+:root {
+  --brand-orange: #ec4e14;
+  --brand-orange-hover: #d4420e;
+  --brand-orange-active: #b9380b;
+  --brand-peach: #fff0e8;
+  --brand-peach-hover: #fde6da;
+
+  --surface-canvas: #f4f5f7;
+  --surface-card: #ffffff;
+  --surface-subtle: #f1f3f6;
+  --surface-muted: #ebedf2;
+  --surface-prefix: #eff1f5;
+
+  --border-header: #e4e7ec;
+  --border-divider: #eceff3;
+  --border-control: #d5d9e0;
+  --border-card: rgba(20, 28, 43, 0.07);
+
+  --ink-primary: #141c2b;
+  --ink-secondary: #535d6e;
+  --ink-muted: #687385;
+
+  --error-text: #c53030;
+  --error-bg: #fdecec;
+  --error-border: #c53030;
+
+  --success-text: #1e6b45;
+  --success-bg: #edf8f2;
+  --success-border: #b9e4cc;
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand: var(--brand-orange);
+  --color-brand-hover: var(--brand-orange-hover);
+  --color-brand-active: var(--brand-orange-active);
+  --color-peach: var(--brand-peach);
+  --color-peach-hover: var(--brand-peach-hover);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-divider: var(--border-divider);
+  --color-header-border: var(--border-header);
+  --color-control-border: var(--border-control);
+  --color-card-border: var(--border-card);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-prefix: var(--surface-prefix);
+}
+
+html {
+  color-scheme: light;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  scroll-padding-top: 4.75rem;
+  scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 1.5rem;
+  }
+}
+
+body {
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Crisp elevated card surface against warm-cream canvas */
+.ios-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-card);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.03);
+}
+
+/* Visually hidden helper for live announcements */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Focus ring consistency */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 2px;
+}
+
+/* Keep native select arrow suppressed when rendering custom chevron */
+.select-clean {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+}
+
+/* Hide scrollbars cleanly for horizontal touch chip strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Native <dialog> modal scroll containment (no html/body scroll lock!) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(20, 20, 19, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(20, 20, 19, 0.44);
+  backdrop-filter: blur(2px);
+
+  @starting-style {
+    background-color: rgba(20, 20, 19, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Centered / responsive modal dialog base & transition */
+dialog.app-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+/* Quote form sheet: bottom sheet on mobile, centered modal card on sm+ */
+dialog.sheet-dialog {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface-card);
+  box-shadow: 0 -8px 40px rgba(20, 20, 19, 0.14);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(28px);
+  }
+}
+
+@media (min-width: 640px) {
+  dialog.sheet-dialog {
+    inset: 0;
+    margin: auto;
+    width: min(calc(100vw - 2rem), 480px);
+    max-width: 480px;
+    max-height: min(90dvh, 720px);
+    border-radius: 22px;
+    border: 1px solid var(--border-card);
+    box-shadow: 0 2px 6px rgba(20, 20, 19, 0.05),
+      0 24px 56px rgba(20, 20, 19, 0.16);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.97) translateY(8px);
+    }
+  }
+}
+
+:is(dialog.sheet-dialog[open]):where(:not([data-closing])) {
+  display: block;
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0);
+
+    @starting-style {
+      transform: translateY(28px);
+    }
+  }
+}
+
+@media (min-width: 640px) {
+  :is(dialog.sheet-dialog[open]):where(:not([data-closing])) {
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1) translateY(0);
+
+      @starting-style {
+        transform: scale(0.97) translateY(8px);
+      }
+    }
+  }
+}
+
+/* Request detail dialog: bottom sheet on mobile, centered card on sm+ */
+dialog.detail-dialog {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface-card);
+  box-shadow: 0 -8px 40px rgba(20, 20, 19, 0.14);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(24px);
+  }
+}
+
+@media (min-width: 640px) {
+  dialog.detail-dialog {
+    inset: 0;
+    margin: auto;
+    width: min(calc(100vw - 2rem), 560px);
+    max-width: 560px;
+    max-height: min(88dvh, 760px);
+    border-radius: 20px;
+    border: 1px solid var(--border-card);
+    box-shadow: 0 2px 6px rgba(20, 20, 19, 0.05),
+      0 24px 56px rgba(20, 20, 19, 0.16);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.97) translateY(8px);
+    }
+  }
+}
+
+:is(dialog.detail-dialog[open]):where(:not([data-closing])) {
+  display: block;
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0);
+
+    @starting-style {
+      transform: translateY(24px);
+    }
+  }
+}
+
+@media (min-width: 640px) {
+  :is(dialog.detail-dialog[open]):where(:not([data-closing])) {
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1) translateY(0);
+
+      @starting-style {
+        transform: scale(0.97) translateY(8px);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  dialog.app-dialog,
+  dialog::backdrop {
+    transition-duration: 0.01ms !important;
+  }
+
+  [class*="active:scale-"]:active,
+  [class*="hover:scale-"]:hover,
+  .group:hover [class*="group-hover:scale-"] {
+    scale: none !important;
+  }
+
+  .skeleton-shimmer,
+  .onboard-fade-enter,
+  .onboard-slide-enter,
+  .banner-enter {
+    animation: none !important;
+  }
+}
+
+@keyframes warmPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.skeleton-shimmer {
+  animation: warmPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bannerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.banner-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bannerEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes onboardFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes onboardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.onboard-fade-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: onboardFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+.onboard-slide-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: onboardSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
