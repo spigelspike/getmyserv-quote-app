@@ -4,12 +4,12 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import {
   ApiError,
   CATEGORIES,
-  CATEGORY_GROUPS,
   UAE_CITIES,
   createRequest,
   type RequestItem,
 } from "@/lib/api";
 import { AlertCircleIcon, ArrowRightIcon, ChevronDownIcon } from "./CategoryIcon";
+import { CategoryPicker } from "./CategoryPicker";
 
 export interface HubQuoteCardProps {
   onSuccess: (created: RequestItem) => void;
@@ -145,13 +145,13 @@ export function HubQuoteCard({
   }
 
   const titleRef = useRef<HTMLInputElement>(null);
-  const categoryRef = useRef<HTMLSelectElement>(null);
+  const categoryRef = useRef<HTMLButtonElement>(null);
   const cityRef = useRef<HTMLSelectElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
 
   const fieldRefs: Record<
     FieldName,
-    React.RefObject<HTMLInputElement | HTMLSelectElement | null>
+    React.RefObject<HTMLInputElement | HTMLSelectElement | HTMLButtonElement | null>
   > = {
     title: titleRef,
     category: categoryRef,
@@ -349,37 +349,17 @@ export function HubQuoteCard({
             >
               Category
             </label>
-            <div className="relative">
-              <select
-                ref={categoryRef}
-                id={categoryId}
-                name="category"
-                value={values.category}
-                onChange={(e) => handleChange("category", e.target.value)}
-                onBlur={() => handleBlur("category")}
-                aria-invalid={errors.category ? "true" : "false"}
-                aria-describedby={errors.category ? categoryErrId : undefined}
-                className={`${inputBase} select-clean cursor-pointer truncate pr-7 pl-2.5 ${
-                  values.category ? "text-[#141C2B]" : "text-[#64748B]"
-                } ${errors.category ? inputError : inputNormal}`}
-              >
-                <option value="">Select</option>
-                {CATEGORY_GROUPS.map((group) => (
-                  <optgroup key={group.slug} label={group.name}>
-                    {group.categories.map((category) => (
-                      <option
-                        key={category}
-                        value={category}
-                        className="text-[#141C2B]"
-                      >
-                        {category}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-              <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
-            </div>
+            <CategoryPicker
+              id={categoryId}
+              triggerRef={categoryRef}
+              value={values.category}
+              onChange={(cat) => handleChange("category", cat)}
+              onBlur={() => handleBlur("category")}
+              placeholder="Select"
+              error={errors.category}
+              describedBy={errors.category ? categoryErrId : undefined}
+              compact
+            />
             {errors.category ? (
               <p
                 id={categoryErrId}

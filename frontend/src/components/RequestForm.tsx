@@ -4,12 +4,12 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import {
   ApiError,
   CATEGORIES,
-  CATEGORY_GROUPS,
   UAE_CITIES,
   createRequest,
   type RequestItem,
 } from "@/lib/api";
 import { AlertCircleIcon, ChevronDownIcon, PlusIcon } from "./CategoryIcon";
+import { CategoryPicker } from "./CategoryPicker";
 
 type FieldName = "title" | "category" | "budgetAed" | "city";
 
@@ -119,13 +119,13 @@ export function RequestForm({
   }
 
   const titleRef = useRef<HTMLInputElement>(null);
-  const categoryRef = useRef<HTMLSelectElement>(null);
+  const categoryRef = useRef<HTMLButtonElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLSelectElement>(null);
 
   const fieldRefs: Record<
     FieldName,
-    React.RefObject<HTMLInputElement | HTMLSelectElement | null>
+    React.RefObject<HTMLInputElement | HTMLSelectElement | HTMLButtonElement | null>
   > = {
     title: titleRef,
     category: categoryRef,
@@ -303,37 +303,16 @@ export function RequestForm({
         >
           Category
         </label>
-        <div className="relative">
-          <select
-            ref={categoryRef}
-            id={categoryId}
-            name="category"
-            value={values.category}
-            onChange={(e) => handleChange("category", e.target.value)}
-            onBlur={() => handleBlur("category")}
-            aria-invalid={errors.category ? "true" : "false"}
-            aria-describedby={errors.category ? categoryErrId : undefined}
-            className={`${inputBase} select-clean pr-10 cursor-pointer ${
-              values.category ? "text-[#141413]" : "text-[#5F5D58]"
-            } ${errors.category ? inputError : inputNormal}`}
-          >
-            <option value="">Select category</option>
-            {CATEGORY_GROUPS.map((group) => (
-              <optgroup key={group.slug} label={group.name}>
-                {group.categories.map((category) => (
-                  <option
-                    key={category}
-                    value={category}
-                    className="text-[#141413]"
-                  >
-                    {category}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          <ChevronDownIcon className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#5F5D58]" />
-        </div>
+        <CategoryPicker
+          id={categoryId}
+          triggerRef={categoryRef}
+          value={values.category}
+          onChange={(cat) => handleChange("category", cat)}
+          onBlur={() => handleBlur("category")}
+          placeholder="Select category"
+          error={errors.category}
+          describedBy={errors.category ? categoryErrId : undefined}
+        />
         {errors.category && (
           <p
             id={categoryErrId}

@@ -2,7 +2,7 @@ import type React from "react";
 import { BrandLogo } from "./BrandLogo";
 import { MapPinIcon } from "./CategoryIcon";
 
-export type NavTab = "home" | "requests" | "saved";
+export type NavTab = "home" | "requests" | "saved" | "profile";
 
 export interface AppNavProps {
   activeTab: NavTab;
@@ -12,7 +12,7 @@ export interface AppNavProps {
   onGoRequests: () => void;
   onGoSaved: () => void;
   onOpenPost: () => void;
-  onReplayGuide: () => void;
+  onGoProfile: () => void;
 }
 
 function HomeTabIcon({ active }: { active: boolean }) {
@@ -138,7 +138,24 @@ function SavedTabIcon({ active }: { active: boolean }) {
   );
 }
 
-function GuideTabIcon() {
+function ProfileTabIcon({ active }: { active: boolean }) {
+  if (active) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="h-[22px] w-[22px] shrink-0"
+      >
+        <circle cx="12" cy="8.25" r="4" fill="currentColor" />
+        <path
+          d="M4.75 19.25a7.25 7.25 0 0 1 14.5 0 .75.75 0 0 1-.75.75h-13a.75.75 0 0 1-.75-.75Z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
+
   return (
     <svg
       viewBox="0 0 24 24"
@@ -150,13 +167,8 @@ function GuideTabIcon() {
       aria-hidden="true"
       className="h-[22px] w-[22px] shrink-0"
     >
-      <circle cx="12" cy="12" r="8.75" />
-      <path
-        d="M15.4 8.6l-2.05 4.75-4.75 2.05 2.05-4.75 4.75-2.05Z"
-        fill="currentColor"
-        fillOpacity="0.14"
-      />
-      <path d="M10.65 10.65l2.7 2.7" strokeWidth="1.5" />
+      <circle cx="12" cy="8.25" r="3.75" />
+      <path d="M5 19.5a7 7 0 0 1 14 0" />
     </svg>
   );
 }
@@ -169,7 +181,7 @@ export function DesktopTopNav({
   onGoRequests,
   onGoSaved,
   onOpenPost,
-  onReplayGuide,
+  onGoProfile,
 }: AppNavProps): React.JSX.Element {
   const hasRequestCount = typeof requestCount === "number" && requestCount > 0;
   const hasSavedCount = typeof savedCount === "number" && savedCount > 0;
@@ -256,10 +268,21 @@ export function DesktopTopNav({
 
           <button
             type="button"
-            onClick={onReplayGuide}
-            className="relative inline-flex h-full min-h-[44px] cursor-pointer items-center px-1 text-[14.5px] font-medium text-[#64748B] transition-[color,transform] duration-[180ms] hover:text-[#131B2B] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4E14]/40 focus-visible:ring-offset-2 rounded-sm"
+            onClick={onGoProfile}
+            aria-current={activeTab === "profile" ? "page" : undefined}
+            className={`relative inline-flex h-full min-h-[44px] cursor-pointer items-center px-1 text-[14.5px] transition-[color,transform] duration-[180ms] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4E14]/40 focus-visible:ring-offset-2 rounded-sm ${
+              activeTab === "profile"
+                ? "font-semibold text-[#131B2B]"
+                : "font-medium text-[#64748B] hover:text-[#131B2B]"
+            }`}
           >
-            <span>Guide</span>
+            <span>Profile</span>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#EC4E14] transition-[opacity,transform] duration-[180ms] ${
+                activeTab === "profile" ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0"
+              }`}
+            />
           </button>
         </nav>
 
@@ -303,11 +326,12 @@ export function MobileBottomNav({
   onGoRequests,
   onGoSaved,
   onOpenPost,
-  onReplayGuide,
+  onGoProfile,
 }: AppNavProps): React.JSX.Element {
   const isHome = activeTab === "home";
   const isRequests = activeTab === "requests";
   const isSaved = activeTab === "saved";
+  const isProfile = activeTab === "profile";
   const hasSaved = typeof savedCount === "number" && savedCount > 0;
   const requestsLabel =
     typeof requestCount === "number" && requestCount > 0
@@ -389,12 +413,15 @@ export function MobileBottomNav({
 
         <button
           type="button"
-          onClick={onReplayGuide}
-          className="flex min-h-[44px] w-full cursor-pointer flex-col items-center justify-end gap-1 rounded-xl px-1 pb-0.5 text-[#64748B] transition-[color,transform] duration-[180ms] hover:text-[#131B2B] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4E14]/40"
+          onClick={onGoProfile}
+          aria-current={isProfile ? "page" : undefined}
+          className={`flex min-h-[44px] w-full cursor-pointer flex-col items-center justify-end gap-1 rounded-xl px-1 pb-0.5 transition-[color,transform] duration-[180ms] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4E14]/40 ${
+            isProfile ? "text-[#EC4E14]" : "text-[#64748B] hover:text-[#131B2B]"
+          }`}
         >
-          <GuideTabIcon />
+          <ProfileTabIcon active={isProfile} />
           <span className="whitespace-nowrap text-[10.5px] font-semibold leading-none tracking-tight">
-            Guide
+            Profile
           </span>
         </button>
       </nav>

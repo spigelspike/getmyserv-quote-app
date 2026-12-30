@@ -21,13 +21,16 @@ import {
 } from "./CategoryIcon";
 import { MobileQuoteSheet } from "./MobileQuoteSheet";
 import { ONBOARDING_STORAGE_KEY, OnboardingModal } from "./OnboardingModal";
+import { ProfileView, type HeroTimePreference } from "./ProfileView";
 import { BookmarkIcon, RequestCard } from "./RequestCard";
 import { RequestDetailDialog } from "./RequestDetailDialog";
 import { RequestForm } from "./RequestForm";
 
 const SAVED_IDS_STORAGE_KEY = "getmyserv_saved_ids";
+const PROFILE_NAME_STORAGE_KEY = "getmyserv_profile_name";
+const PROFILE_CITY_STORAGE_KEY = "getmyserv_profile_city";
 
-type ViewMode = "hub" | "board" | "saved";
+type ViewMode = "hub" | "board" | "saved" | "profile";
 
 interface StatusBanner {
   id: number;
@@ -55,6 +58,8 @@ export function QuoteBoard() {
   const [selectedCity, setSelectedCity] = useState<string>("All");
   const [quoteStatus, setQuoteStatus] = useState<QuoteStatusFilter>("all");
   const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [displayName, setDisplayName] = useState<string>("Guest User");
+  const [heroTimePref, setHeroTimePref] = useState<HeroTimePreference>("auto");
 
   const [allRequests, setAllRequests] = useState<RequestItem[]>([]);
   const [isLoadingAll, setIsLoadingAll] = useState(true);
@@ -74,7 +79,7 @@ export function QuoteBoard() {
 
   const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Client-only timestamp, first-visit onboarding, and saved bookmarks hydration
+  // Client-only timestamp, first-visit onboarding, saved bookmarks, and profile hydration
   useEffect(() => {
     const timer = setTimeout(() => {
       setNowMs(Date.now());
@@ -96,6 +101,25 @@ export function QuoteBoard() {
             );
             setSavedIds(validIds);
           }
+        }
+        const storedName = window.localStorage.getItem(PROFILE_NAME_STORAGE_KEY);
+        if (storedName && storedName.trim()) {
+          setDisplayName(storedName.trim());
+        }
+        const storedCity = window.localStorage.getItem(PROFILE_CITY_STORAGE_KEY);
+        if (storedCity && storedCity.trim()) {
+          setSelectedCity(storedCity.trim());
+        }
+        const urlTime = new URLSearchParams(window.location.search)
+          .get("time")
+          ?.toLowerCase();
+        if (
+          urlTime === "morning" ||
+          urlTime === "noon" ||
+          urlTime === "evening" ||
+          urlTime === "night"
+        ) {
+          setHeroTimePref(urlTime);
         }
       } catch {
         // Ignore storage errors (private mode / restricted contexts)
@@ -218,6 +242,53 @@ export function QuoteBoard() {
     scrollPageToTop();
   }, []);
 
+  const handleGoProfile = useCallback(() => {
+    setViewMode("profile");
+    scrollPageToTop();
+  }, []);
+
+  const handleCityChange = useCallback((nextCity: string) => {
+    setSelectedCity(nextCity);
+    try {
+      window.localStorage.setItem(PROFILE_CITY_STORAGE_KEY, nextCity);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleUpdateDisplayName = useCallback(
+    (name: string) => {
+      setDisplayName(name);
+      try {
+        window.localStorage.setItem(PROFILE_NAME_STORAGE_KEY, name);
+      } catch {
+        // Ignore storage errors
+      }
+      showBanner(`Profile name updated to ${name}.`);
+    },
+    [showBanner]
+  );
+
+  const handleHeroTimePrefChange = useCallback(
+    (pref: HeroTimePreference) => {
+      setHeroTimePref(pref);
+      try {
+        const url = new URL(window.location.href);
+        if (pref === "auto") url.searchParams.delete("time");
+        else url.searchParams.set("time", pref);
+        window.history.replaceState({}, "", url.toString());
+      } catch {
+        // Ignore history errors
+      }
+      showBanner(
+        pref === "auto"
+          ? "Hero sky set to match your local clock."
+          : `Hero sky set to ${pref}.`
+      );
+    },
+    [showBanner]
+  );
+
   const handleSelectGroup = useCallback((groupName: string) => {
     setActiveGroup(groupName);
     setSelectedCategory("All");
@@ -279,7 +350,11 @@ export function QuoteBoard() {
       const createdGroup =
         created.categoryGroup || getGroupForCategory(created.category) || "All";
 
-      if (viewMode === "hub" || viewMode === "saved") {
+      if (
+        viewMode === "hub" ||
+        viewMode === "saved" ||
+        viewMode === "profile"
+      ) {
         showBanner(
           `Your request "${created.title}" is live under ${created.category}.`
         );
@@ -356,7 +431,13 @@ export function QuoteBoard() {
   const savedCount = savedRequests.length;
 
   const activeTab: NavTab =
-    viewMode === "hub" ? "home" : viewMode === "saved" ? "saved" : "requests";
+    viewMode === "hub"
+      ? "home"
+      : viewMode === "saved"
+        ? "saved"
+        : viewMode === "profile"
+          ? "profile"
+          : "requests";
 
   const activeGroupMeta =
     activeGroup !== "All"
@@ -389,14 +470,16 @@ export function QuoteBoard() {
         onGoRequests={handleBrowseAll}
         onGoSaved={handleGoSaved}
         onOpenPost={handleOpenPostModal}
-        onReplayGuide={handleOpenOnboarding}
+        onGoProfile={handleGoProfile}
       />
 
       {/* Dismissible polite success banner (floating on mobile so it never clips under hero) */}
       {banner && (
         <div
           className={`fixed inset-x-0 z-40 px-4 lg:static lg:z-auto lg:mx-auto lg:max-w-[1140px] lg:px-8 lg:pt-4 ${
-            viewMode === "board" || viewMode === "saved"
+            viewMode === "board" ||
+            viewMode === "saved" ||
+            viewMode === "profile"
               ? "top-[calc(52px+env(safe-area-inset-top,0px)+0.75rem)]"
               : "top-[max(0.75rem,env(safe-area-inset-top))]"
           }`}
@@ -433,7 +516,7 @@ export function QuoteBoard() {
           selectedCity={selectedCity}
           quoteStatus={quoteStatus}
           onSearchChange={setSearchQuery}
-          onCityChange={setSelectedCity}
+          onCityChange={handleCityChange}
           onQuoteStatusChange={setQuoteStatus}
           onSelectGroup={handleSelectGroup}
           onBrowseAll={handleBrowseAll}
@@ -444,6 +527,22 @@ export function QuoteBoard() {
           onReplayGuide={handleOpenOnboarding}
           onRetry={handleRetry}
           nowMs={nowMs}
+        />
+      ) : viewMode === "profile" ? (
+        <ProfileView
+          displayName={displayName}
+          selectedCity={selectedCity}
+          requestCount={allRequests.length}
+          savedCount={savedCount}
+          heroTimePref={heroTimePref}
+          onUpdateDisplayName={handleUpdateDisplayName}
+          onCityChange={handleCityChange}
+          onHeroTimePrefChange={handleHeroTimePrefChange}
+          onGoHome={goHomeToHub}
+          onGoRequests={handleBrowseAll}
+          onGoSaved={handleGoSaved}
+          onOpenPost={handleOpenPostModal}
+          onReplayGuide={handleOpenOnboarding}
         />
       ) : viewMode === "saved" ? (
         <div className="min-h-dvh bg-[#F4F5F7]">
@@ -853,7 +952,7 @@ export function QuoteBoard() {
         onGoRequests={handleBrowseAll}
         onGoSaved={handleGoSaved}
         onOpenPost={handleOpenPostModal}
-        onReplayGuide={handleOpenOnboarding}
+        onGoProfile={handleGoProfile}
       />
 
       {/* First-visit / replayable Onboarding Modal */}
